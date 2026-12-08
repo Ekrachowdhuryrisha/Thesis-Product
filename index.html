@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CardioAudit – Patient Explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M7 12h3l1.5-3 2 5 1.5-2H17"/></svg></div>
+    <div><div class="brand-name">CardioAudit</div><div class="brand-sub">Explainable cardiac risk and model audit tool</div></div>
+  </div>
+</header>
+<nav class="tabs"><button class="tab active">Patient Explainer</button></nav>
+
+<main class="layout">
+  <!-- LEFT: form -->
+  <section class="card form-card">
+    <h2><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2a9d8f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="2"/></svg> Patient measurements</h2>
+    <p class="intro">Enter the values from the patient record. Every field feeds the estimate.</p>
+
+    <form id="risk-form" novalidate>
+      <div class="grid">
+        <div class="field"><label>Age <span class="unit">years</span></label>
+          <input type="number" id="Age" min="1" max="120"><small>Age at the time of the visit</small></div>
+
+        <div class="field"><label>Sex</label>
+          <div class="toggle" data-name="Sex"><button type="button" data-v="M">Male</button><button type="button" data-v="F">Female</button></div>
+          <small>Recorded sex at birth</small></div>
+
+        <div class="field"><label>Chest pain type</label>
+          <select id="ChestPainType"><option value="" selected disabled>Select…</option><option value="TA">Typical angina</option><option value="ATA">Atypical angina</option><option value="NAP">Non-anginal pain</option><option value="ASY">Asymptomatic</option></select>
+          <small>Category reported at intake</small></div>
+
+        <div class="field"><label>Resting BP <span class="unit">mm/Hg</span></label>
+          <input type="number" id="RestingBP"><small>Resting systolic pressure</small></div>
+
+        <div class="field"><label>Cholesterol <span class="unit">mg/dL</span></label>
+          <input type="number" id="Cholesterol"><small>Enter 0 if not measured. Zero is treated as missing.</small></div>
+
+        <div class="field"><label>Fasting blood sugar <span class="unit">&gt; 120 mg/dL</span></label>
+          <div class="toggle" data-name="FastingBS"><button type="button" data-v="0">No</button><button type="button" data-v="1">Yes</button></div>
+          <small>Fasting glucose above 120 mg/dL</small></div>
+
+        <div class="field"><label>Resting ECG</label>
+          <select id="RestingECG"><option value="" selected disabled>Select…</option><option value="Normal">Normal</option><option value="ST">ST-T abnormality</option><option value="LVH">LV hypertrophy</option></select>
+          <small>Resting electrocardiogram result</small></div>
+
+        <div class="field"><label>Max heart rate <span class="unit">bpm</span></label>
+          <input type="number" id="MaxHR"><small>Highest rate reached during exercise</small></div>
+
+        <div class="field"><label>Exercise angina</label>
+          <div class="toggle" data-name="ExerciseAngina"><button type="button" data-v="N">No</button><button type="button" data-v="Y">Yes</button></div>
+          <small>Chest pain brought on by exercise</small></div>
+
+        <div class="field"><label>Oldpeak <span class="unit">mm</span></label>
+          <input type="number" id="Oldpeak" step="0.1"><small>ST depression induced by exercise</small></div>
+
+        <div class="field"><label>ST slope</label>
+          <select id="ST_Slope"><option value="" selected disabled>Select…</option><option value="Up">Up</option><option value="Flat">Flat</option><option value="Down">Down</option></select>
+          <small>Shape of the peak exercise ST segment</small></div>
+      </div>
+
+      <div class="csv-box">
+        <strong>Load patients from a CSV file</strong>
+        <p>One patient per row, with a header row. Column names such as age, sex, cp, restbp, chol, fbs, restecg, thalach, exang, oldpeak and slope are matched automatically.</p>
+        <button type="button" class="btn-outline" id="csv-btn">Choose CSV file</button>
+        <input type="file" id="csv-input" accept=".csv" hidden>
+        <div id="csv-file" class="csv-file" hidden>
+          <span id="csv-name"></span>
+          <button type="button" id="csv-remove" aria-label="Remove file" title="Remove file">&times;</button>
+        </div>
+        <label id="csv-row-wrap" class="csv-row" hidden>Patient row
+          <select id="csv-row"></select></label>
+          <div id="synth-note" class="synth-note" hidden></div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="calc-btn">Calculate risk</button>
+      <div id="error" class="error" hidden></div>
+    </form>
+  </section>
+
+  <!-- RIGHT: results -->
+  <div class="results">
+    <section class="card result-card">
+      <div class="gauge">
+        <svg viewBox="0 0 120 70" width="170">
+          <path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="#e8edf1" stroke-width="12" stroke-linecap="round"/>
+          <path id="gauge-arc" d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="#d64545" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 157.08"/>
+        </svg>
+        <div class="gauge-text"><span id="gauge-pct">–</span><small>estimated risk</small></div>
+      </div>
+      <div class="result-main">
+        <div class="model-label">LOGISTIC REGRESSION</div>
+        <h3 id="risk-title">Awaiting calculation</h3>
+        <span class="pill" id="risk-pill"><i></i><b>–</b></span>
+        <div class="band"><span id="seg-low"></span><span id="seg-mod"></span><span id="seg-high"></span></div>
+        <div class="band-labels"><span>Low</span><span>Moderate</span><span>High</span></div>
+      </div>
+      <p class="result-note">Estimated chance of heart disease for this profile, from the model's own patterns. It is a research output, not a diagnosis.</p>
+    </section>
+
+    <section class="card chart-card">
+      <h2><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#2a9d8f" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg> What pushed the risk up or down</h2>
+      <p class="intro dark">Each bar is one measurement's contribution to this estimate.</p>
+      <div class="legend"><span><i class="sq red"></i>Raises risk</span><span><i class="sq blue"></i>Lowers risk</span></div>
+      <div id="chart" class="chart"><p class="empty">Click “Calculate risk” to see the feature contributions.</p></div>
+      <div class="axis-hint"><span>← lowers risk</span><span>raises risk →</span></div>
+    </section>
+  </div>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

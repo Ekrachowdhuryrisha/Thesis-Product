@@ -1,0 +1,8 @@
+flask
+torch
+pennylane
+scikit-learn
+scipy
+pandas
+numpy
+matplotlib
