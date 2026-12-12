@@ -111,8 +111,17 @@
       <div id="chart" class="chart"><p class="empty">Click “Calculate risk” to see the feature contributions.</p></div>
       <div class="axis-hint"><span>← lowers risk</span><span>raises risk →</span></div>
     </section>
+    <section class="card report-card" id="report-card" hidden>
+      <h2>Cohort risk report</h2>
+      <div class="report-bar">
+      <span id="report-status"></span>
+      <a id="report-download" class="btn-outline" download="cardioaudit_report.pdf" hidden>Download PDF</a>
+      </div>
+      <iframe id="report-frame" title="Cohort risk report"></iframe>
+    </section>
   </div>
 </main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

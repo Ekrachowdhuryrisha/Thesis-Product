@@ -115,6 +115,9 @@ def predict_route():
         return jsonify(results=run(patients))
     except (KeyError, ValueError, IndexError, TypeError) as e:
         return jsonify(error=f"Invalid patient data: {e}"), 400
+    except Exception as e:
+        import traceback; traceback.print_exc()
+        return jsonify(error=f"Server error: {type(e).__name__}: {e}"), 500
 
 
 @app.route("/")
